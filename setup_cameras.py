@@ -21,14 +21,21 @@ class CameraSetup():
         self.quit = False
 
 
-    def close(self):
-        print("closing videos")
-        # for vm in video_managers:
-        #     vm.close()
-        # for video in self.videos:
-        #     video.release()
+    def close_preview_windows(self):
         cv2.destroyAllWindows()
         cv2.waitKey(1)
+
+    def close(self):
+        print("closing videos")
+        for vm in list(self.video_managers.values()):
+            vm.close()
+        self.video_managers.clear()
+        self.names.clear()
+        for video in self.videos:
+            video.release()
+        self.videos.clear()
+        self.quit = True
+        self.close_preview_windows()
 
     def __enter__(self):
         return self
@@ -112,6 +119,7 @@ class CameraSetup():
 
     def start_all_videos(self):
         if len(self.video_managers) > 0:
+            self.close()
             self.__init__()
         self.camera_indexes = self.find_camera_indexes()
         self.names = ["Camera_" + str(i) for i in self.camera_indexes]

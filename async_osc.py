@@ -262,7 +262,7 @@ def handle_cameras(address: str, *args: List[Any]) -> None:
         in_setup_phase = True
     elif command == "stop":
         logger.info("Stopping the Cameras.")
-        camera_setup.close()
+        camera_setup.close_preview_windows()
         in_setup_phase = False
     elif command == "direction":
         # Expects: [camera_name, orientation_string]
@@ -352,6 +352,7 @@ def handle_models(address: str, *args: List[Any]) -> None:
     global model_controllers
     global running_tasks
     global syphon_bridges
+    global stream_state
 
     model_instruction = address.removeprefix("/controller/models/").split("/")
 
@@ -371,10 +372,12 @@ def handle_models(address: str, *args: List[Any]) -> None:
         syphon_bridges.clear()
 
         stream_state = StreamState() # reset
+        if web is not None:
+            web.stream_state = stream_state
         
         logger.info("Selecting models to use and pairing with cameras.")
         
-        if not len(args) >= 2 and not len(args) % 2 == 0:
+        if len(args) < 2 or len(args) % 2 != 0:
             logger.error("Unexpected args, must have at least one camera to use, and must have camera-model pairs.")
             return
 
@@ -417,8 +420,6 @@ def handle_models(address: str, *args: List[Any]) -> None:
         # Clean up unused cameras
         unique_cameras = set(k.camera_name for k in keys_to_spawn)
         camera_setup.stop_unused_cameras(list(unique_cameras))
-
-        camera_setup.stop_unused_cameras(list(active_cameras))
         
         # Initialize controllers using ModelKeys
         # Note: We need to adapt setup_selected_models to accept ModelKeys 
@@ -436,7 +437,7 @@ def handle_models(address: str, *args: List[Any]) -> None:
         logger.info("Starting the {} model.".format(detector))
         detectors_to_enabled[detector] = True
     elif command == "off":
-        logger.info("Stopping the Hands model.") 
+        logger.info("Stopping the {} model.".format(detector))
         detectors_to_enabled[detector] = False
     else:
         logger.error("unrecognized command: " + command)            
