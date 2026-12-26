@@ -848,6 +848,7 @@ async def gui_manager_iteration(latest_detections):
             stream_state.frame_ids[video_id] = stream_state.frame_ids.get(video_id, 0) + 1
 
     stream_state.frame_bytes = new_frame_bytes
+    stream_state.last_updated = time.time()
 
     # 3. Trigger the Local View (Laptop Debugger)
     # This draws the vertical stack + HUD on your laptop screen
@@ -1074,8 +1075,8 @@ async def main(test_mode=False):
     #model_mapping = ["Camera_0", "FACE"]
     #model_mapping = ["Camera_1", "HANDS"]
     #model_mapping = ["Camera_0", "FACE", "Camera_1", "HANDS"]
-    #model_mapping = ["Camera_0", "FACE", "Camera_0", "HANDS_AND_FACE", "Camera_0", "HANDS"]
-    model_mapping = ["Camera_1", "FACE", "Camera_1", "HANDS_AND_FACE", "Camera_1", "HANDS"]
+    model_mapping = ["Camera_0", "FACE", "Camera_0", "HANDS_AND_FACE", "Camera_0", "HANDS"]
+    #model_mapping = ["Camera_1", "FACE", "Camera_1", "HANDS_AND_FACE", "Camera_1", "HANDS"]
     #model_mapping = ["Camera_1", "HANDS_AND_FACE"]
 
 
